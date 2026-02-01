@@ -1,0 +1,285 @@
+<!-- Alerts Panel - Drift Detection Dashboard -->
+<div class="animate-fade-in-up">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-white mb-2">Drift Detection</h2>
+            <p class="text-gray-400">Conflicts, missing owners, and stale assumptions</p>
+        </div>
+        <button onclick="refreshAlerts()" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium text-gray-300 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Refresh
+        </button>
+    </div>
+    
+    <!-- Alert Summary Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass rounded-2xl p-5 border-l-4 border-red-500">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs uppercase tracking-wide text-red-400 font-medium">Critical</span>
+                <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+            </div>
+            <span class="text-3xl font-bold font-mono text-white" id="critical-count">{{ summary.critical if summary else 0 }}</span>
+        </div>
+        
+        <div class="glass rounded-2xl p-5 border-l-4 border-orange-500">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs uppercase tracking-wide text-orange-400 font-medium">High</span>
+            </div>
+            <span class="text-3xl font-bold font-mono text-white" id="high-count">{{ summary.high if summary else 0 }}</span>
+        </div>
+        
+        <div class="glass rounded-2xl p-5 border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs uppercase tracking-wide text-yellow-400 font-medium">Medium</span>
+            </div>
+            <span class="text-3xl font-bold font-mono text-white" id="medium-count">{{ summary.medium if summary else 0 }}</span>
+        </div>
+        
+        <div class="glass rounded-2xl p-5 border-l-4 border-blue-500">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs uppercase tracking-wide text-blue-400 font-medium">Low</span>
+            </div>
+            <span class="text-3xl font-bold font-mono text-white" id="low-count">{{ summary.low if summary else 0 }}</span>
+        </div>
+    </div>
+    
+    <!-- Filter Tabs -->
+    <div class="flex items-center gap-2 mb-6">
+        <button onclick="filterAlerts('all')" class="alert-filter active px-4 py-2 rounded-xl text-sm font-medium bg-white/5 text-white" data-filter="all">
+            All
+        </button>
+        <button onclick="filterAlerts('missing_owner')" class="alert-filter px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 transition-colors" data-filter="missing_owner">
+            Missing Owners
+        </button>
+        <button onclick="filterAlerts('overdue')" class="alert-filter px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 transition-colors" data-filter="overdue">
+            Overdue
+        </button>
+        <button onclick="filterAlerts('stale_assumption')" class="alert-filter px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 transition-colors" data-filter="stale_assumption">
+            Stale Assumptions
+        </button>
+        <button onclick="filterAlerts('conflict')" class="alert-filter px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 transition-colors" data-filter="conflict">
+            Conflicts
+        </button>
+    </div>
+    
+    <!-- Alerts List -->
+    <div id="alerts-list" class="space-y-3">
+        {% if alerts %}
+            {% for alert in alerts %}
+            <div class="glass rounded-xl p-5 alert-{{ alert.severity }} hover:bg-white/5 transition-colors group" data-type="{{ alert.type }}">
+                <div class="flex items-start gap-4">
+                    <!-- Severity Icon -->
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0
+                        {% if alert.severity == 'critical' %}bg-red-500/20
+                        {% elif alert.severity == 'high' %}bg-orange-500/20
+                        {% elif alert.severity == 'medium' %}bg-yellow-500/20
+                        {% else %}bg-blue-500/20{% endif %}">
+                        {% if alert.type == 'missing_owner' %}
+                        <svg class="w-5 h-5 {% if alert.severity == 'critical' %}text-red-400{% elif alert.severity == 'high' %}text-orange-400{% elif alert.severity == 'medium' %}text-yellow-400{% else %}text-blue-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        {% elif alert.type == 'overdue' %}
+                        <svg class="w-5 h-5 {% if alert.severity == 'critical' %}text-red-400{% elif alert.severity == 'high' %}text-orange-400{% elif alert.severity == 'medium' %}text-yellow-400{% else %}text-blue-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        {% elif alert.type == 'stale_assumption' %}
+                        <svg class="w-5 h-5 {% if alert.severity == 'critical' %}text-red-400{% elif alert.severity == 'high' %}text-orange-400{% elif alert.severity == 'medium' %}text-yellow-400{% else %}text-blue-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        {% elif alert.type == 'conflict' %}
+                        <svg class="w-5 h-5 {% if alert.severity == 'critical' %}text-red-400{% elif alert.severity == 'high' %}text-orange-400{% elif alert.severity == 'medium' %}text-yellow-400{% else %}text-blue-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        {% else %}
+                        <svg class="w-5 h-5 {% if alert.severity == 'critical' %}text-red-400{% elif alert.severity == 'high' %}text-orange-400{% elif alert.severity == 'medium' %}text-yellow-400{% else %}text-blue-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium uppercase
+                                {% if alert.severity == 'critical' %}bg-red-500/20 text-red-400
+                                {% elif alert.severity == 'high' %}bg-orange-500/20 text-orange-400
+                                {% elif alert.severity == 'medium' %}bg-yellow-500/20 text-yellow-400
+                                {% else %}bg-blue-500/20 text-blue-400{% endif %}">
+                                {{ alert.severity }}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full bg-white/5 text-gray-400 text-xs font-medium uppercase">
+                                {{ alert.type | replace('_', ' ') }}
+                            </span>
+                        </div>
+                        
+                        <p class="text-white font-medium mb-2">{{ alert.message }}</p>
+                        
+                        {% if alert.suggested_action %}
+                        <div class="flex items-center gap-2 text-sm text-gray-400">
+                            <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <span>{{ alert.suggested_action }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Action Button -->
+                    <button 
+                        onclick="resolveAlert('{{ alert.id }}', '{{ alert.entity_id }}', '{{ alert.type }}')"
+                        class="opacity-0 group-hover:opacity-100 px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-sm font-medium transition-all flex items-center gap-2"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Resolve
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="glass rounded-2xl p-12 text-center">
+                <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 flex items-center justify-center">
+                    <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="font-display text-xl font-bold text-white mb-2">All Clear!</h3>
+                <p class="text-gray-400 max-w-md mx-auto">No drift detected in your GTM plan. Keep up the good work!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+let allAlerts = {{ alerts | tojson if alerts else '[]' }};
+let currentFilter = 'all';
+
+function filterAlerts(type) {
+    currentFilter = type;
+    
+    // Update filter button styles
+    document.querySelectorAll('.alert-filter').forEach(btn => {
+        btn.classList.remove('active', 'bg-white/5', 'text-white');
+        btn.classList.add('text-gray-400');
+    });
+    document.querySelector(`[data-filter="${type}"]`).classList.add('active', 'bg-white/5', 'text-white');
+    document.querySelector(`[data-filter="${type}"]`).classList.remove('text-gray-400');
+    
+    // Filter alerts
+    document.querySelectorAll('#alerts-list > div[data-type]').forEach(alert => {
+        if (type === 'all' || alert.dataset.type === type) {
+            alert.classList.remove('hidden');
+        } else {
+            alert.classList.add('hidden');
+        }
+    });
+}
+
+async function refreshAlerts() {
+    try {
+        htmx.ajax('GET', `/products/${currentProduct}/alerts`, '#alerts-content');
+        showToast('Alerts refreshed', 'success');
+    } catch (error) {
+        showToast('Failed to refresh alerts', 'error');
+    }
+}
+
+async function resolveAlert(alertId, entityId, alertType) {
+    // Open appropriate modal based on alert type
+    if (alertType === 'missing_owner') {
+        openAssignOwnerModal(entityId);
+    } else if (alertType === 'overdue') {
+        openRescheduleModal(entityId);
+    } else if (alertType === 'stale_assumption') {
+        openValidateAssumptionModal(entityId);
+    } else {
+        showToast('Opening entity for review...', 'info');
+        // Switch to roadmap and highlight the entity
+        switchTab('roadmap');
+    }
+}
+
+function openAssignOwnerModal(entityId) {
+    const modal = document.createElement('div');
+    modal.innerHTML = `
+        <div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onclick="this.parentElement.remove()">
+            <div class="glass rounded-2xl w-full max-w-md glow-border animate-slide-up" onclick="event.stopPropagation()">
+                <div class="px-6 pt-6 pb-4">
+                    <h3 class="font-mono text-lg font-bold text-white mb-4">Assign Owner</h3>
+                    <input type="text" id="owner-input" placeholder="Enter owner name" class="input-field w-full px-4 py-2.5 rounded-xl text-white mb-4">
+                    <div class="flex justify-end gap-3">
+                        <button onclick="this.closest('.modal-backdrop').parentElement.remove()" class="px-4 py-2 rounded-xl text-gray-400 hover:text-white">Cancel</button>
+                        <button onclick="assignOwner('${entityId}')" class="btn-primary px-4 py-2 rounded-xl text-navy-900 font-medium">Assign</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('modal-container').appendChild(modal);
+}
+
+async function assignOwner(entityId) {
+    const owner = document.getElementById('owner-input').value;
+    if (!owner) return;
+    
+    try {
+        await fetch(`/products/${currentProduct}/items/${entityId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ owner })
+        });
+        
+        document.querySelector('.modal-backdrop').parentElement.remove();
+        refreshAlerts();
+        showToast('Owner assigned', 'success');
+    } catch (error) {
+        showToast('Failed to assign owner', 'error');
+    }
+}
+
+function openRescheduleModal(entityId) {
+    const modal = document.createElement('div');
+    modal.innerHTML = `
+        <div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onclick="this.parentElement.remove()">
+            <div class="glass rounded-2xl w-full max-w-md glow-border animate-slide-up" onclick="event.stopPropagation()">
+                <div class="px-6 pt-6 pb-4">
+                    <h3 class="font-mono text-lg font-bold text-white mb-4">Reschedule Item</h3>
+                    <input type="date" id="date-input" class="input-field w-full px-4 py-2.5 rounded-xl text-white mb-4">
+                    <div class="flex justify-end gap-3">
+                        <button onclick="this.closest('.modal-backdrop').parentElement.remove()" class="px-4 py-2 rounded-xl text-gray-400 hover:text-white">Cancel</button>
+                        <button onclick="rescheduleItem('${entityId}')" class="btn-primary px-4 py-2 rounded-xl text-navy-900 font-medium">Reschedule</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('modal-container').appendChild(modal);
+}
+
+async function rescheduleItem(entityId) {
+    const dueDate = document.getElementById('date-input').value;
+    if (!dueDate) return;
+    
+    try {
+        await fetch(`/products/${currentProduct}/items/${entityId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ due_date: dueDate })
+        });
+        
+        document.querySelector('.modal-backdrop').parentElement.remove();
+        refreshAlerts();
+        showToast('Item rescheduled', 'success');
+    } catch (error) {
+        showToast('Failed to reschedule', 'error');
+    }
+}
+
+function openValidateAssumptionModal(entityId) {
+    showToast('Marking assumption for validation...', 'info');
+    // In a full implementation, this would open a modal to add evidence
+}
+</script>

@@ -1,0 +1,11 @@
+services:
+  gtm:
+    build: .
+    ports:
+      - "5000:5000"
+      - "8001:8001"
+    env_file:
+      - .env
+    environment:
+      - BACKBOARD_API_KEY=${BACKBOARD_API_KEY}
+    restart: unless-stopped

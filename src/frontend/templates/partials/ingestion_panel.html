@@ -1,0 +1,315 @@
+<!-- Ingestion Panel - Document Upload & Entity Extraction -->
+<div class="animate-fade-in-up">
+    <div class="mb-8">
+        <h2 class="font-display text-2xl font-bold text-white mb-2">Document Ingestion</h2>
+        <p class="text-gray-400">Upload documents or paste text to extract GTM entities automatically</p>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Upload Section -->
+        <div class="glass rounded-2xl p-6 glow-border">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-mono text-lg font-semibold text-white">Upload Documents</h3>
+                    <p class="text-sm text-gray-400">Supports .txt, .md, .docx files</p>
+                </div>
+            </div>
+            
+            <!-- Dropzone -->
+            <div 
+                id="dropzone" 
+                class="dropzone rounded-xl p-10 text-center cursor-pointer transition-all"
+                onclick="document.getElementById('file-input').click()"
+            >
+                <input type="file" id="file-input" class="hidden" accept=".txt,.md,.docx" onchange="handleFileUpload(this.files)">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/5 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <p class="text-gray-400 mb-2">Drag & drop files here, or click to browse</p>
+                <p class="text-xs text-gray-500">Maximum file size: 10MB</p>
+            </div>
+            
+            <!-- Upload Progress -->
+            <div id="upload-progress" class="hidden mt-4">
+                <div class="flex items-center gap-3 p-3 glass-dark rounded-xl">
+                    <div class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-cyan-400 spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-white" id="upload-filename">Uploading...</p>
+                        <div class="mt-1 h-1 bg-white/10 rounded-full overflow-hidden">
+                            <div class="progress-bar h-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Paste Section -->
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-mono text-lg font-semibold text-white">Paste Text</h3>
+                    <p class="text-sm text-gray-400">Extract entities from pasted content</p>
+                </div>
+            </div>
+            
+            <form id="paste-form" onsubmit="handlePaste(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Source Name</label>
+                    <input 
+                        type="text" 
+                        name="source_name" 
+                        placeholder="e.g., Meeting Notes, Product Spec"
+                        class="input-field w-full px-4 py-2.5 rounded-xl text-white"
+                    >
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Content</label>
+                    <textarea 
+                        name="text" 
+                        rows="8"
+                        placeholder="Paste your document content here..."
+                        class="input-field w-full px-4 py-3 rounded-xl text-white resize-none"
+                        required
+                    ></textarea>
+                </div>
+                
+                <button 
+                    type="submit"
+                    class="btn-primary w-full py-3 rounded-xl font-medium text-navy-900 flex items-center justify-center gap-2"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    Extract Entities
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Extracted Entities Section -->
+    <div id="extraction-results" class="mt-8 hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="font-display text-xl font-bold text-white mb-1">Extracted Entities</h3>
+                <p class="text-gray-400 text-sm" id="extraction-summary">Review and confirm extracted entities</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="rejectAllEntities()" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:text-white">
+                    Reject All
+                </button>
+                <button onclick="confirmSelectedEntities()" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium text-navy-900">
+                    Confirm Selected
+                </button>
+            </div>
+        </div>
+        
+        <div id="entities-list" class="space-y-3">
+            <!-- Entities will be populated here -->
+        </div>
+    </div>
+</div>
+
+<script>
+// Setup dropzone
+document.addEventListener('DOMContentLoaded', () => {
+    const dropzone = document.getElementById('dropzone');
+    if (dropzone) {
+        setupDropzone(dropzone, handleFileUpload);
+    }
+});
+
+async function handleFileUpload(files) {
+    if (!files || files.length === 0) return;
+    if (!currentProduct) {
+        showToast('Please select a product first', 'warning');
+        return;
+    }
+    
+    const file = files[0];
+    const progress = document.getElementById('upload-progress');
+    const filename = document.getElementById('upload-filename');
+    
+    progress.classList.remove('hidden');
+    filename.textContent = file.name;
+    
+    const formData = new FormData();
+    formData.append('product_id', currentProduct);
+    formData.append('file', file);
+    
+    try {
+        const response = await fetch('/ingest/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            displayExtractionResults(data);
+            showToast(`Extracted ${data.extracted_entities.length} entities from ${file.name}`, 'success');
+        } else {
+            showToast('Failed to process document', 'error');
+        }
+    } catch (error) {
+        showToast('Upload failed: ' + error.message, 'error');
+    } finally {
+        progress.classList.add('hidden');
+    }
+}
+
+async function handlePaste(event) {
+    event.preventDefault();
+    if (!currentProduct) {
+        showToast('Please select a product first', 'warning');
+        return;
+    }
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    
+    try {
+        const response = await fetch('/ingest/paste', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                product_id: currentProduct,
+                text: formData.get('text'),
+                source_name: formData.get('source_name') || 'pasted_text'
+            })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            displayExtractionResults(data);
+            showToast(`Extracted ${data.extracted_entities.length} entities`, 'success');
+            form.reset();
+        } else {
+            showToast('Failed to extract entities', 'error');
+        }
+    } catch (error) {
+        showToast('Extraction failed: ' + error.message, 'error');
+    }
+}
+
+let extractedEntities = [];
+
+function displayExtractionResults(data) {
+    extractedEntities = data.extracted_entities;
+    const container = document.getElementById('extraction-results');
+    const list = document.getElementById('entities-list');
+    const summary = document.getElementById('extraction-summary');
+    
+    summary.textContent = `Found ${extractedEntities.length} entities from "${data.doc_name}"`;
+    
+    const typeColors = {
+        launch: 'cyan',
+        milestone: 'purple',
+        asset: 'amber',
+        icp: 'emerald',
+        value_prop: 'pink',
+        positioning: 'blue',
+        risk: 'red',
+        assumption: 'orange',
+        decision: 'indigo',
+        learning: 'teal'
+    };
+    
+    list.innerHTML = extractedEntities.map((item, index) => {
+        const entity = item.entity;
+        const color = typeColors[entity.type] || 'gray';
+        const confidence = Math.round(item.confidence * 100);
+        
+        return `
+            <div class="glass rounded-xl p-4 border border-white/10 hover:border-${color}-500/30 transition-all group" data-index="${index}">
+                <div class="flex items-start gap-4">
+                    <input type="checkbox" checked class="entity-checkbox mt-1.5 w-4 h-4 rounded border-white/20 bg-white/5 text-cyan-500 focus:ring-cyan-500/20" data-index="${index}">
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2 py-0.5 rounded-full bg-${color}-500/20 text-${color}-400 text-xs font-medium uppercase">${entity.type.replace('_', ' ')}</span>
+                            <span class="text-xs text-gray-500">Confidence: ${confidence}%</span>
+                            ${item.is_duplicate ? '<span class="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 text-xs font-medium">DUPLICATE</span>' : ''}
+                        </div>
+                        <h4 class="font-mono text-sm font-semibold text-white mb-1">${entity.name}</h4>
+                        <p class="text-sm text-gray-400 line-clamp-2">${entity.description || 'No description'}</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="removeEntity(${index})" class="w-8 h-8 rounded-lg hover:bg-red-500/20 flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 text-gray-400 hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    container.classList.remove('hidden');
+}
+
+function removeEntity(index) {
+    extractedEntities.splice(index, 1);
+    if (extractedEntities.length > 0) {
+        displayExtractionResults({ extracted_entities: extractedEntities, doc_name: 'Selection' });
+    } else {
+        document.getElementById('extraction-results').classList.add('hidden');
+    }
+}
+
+function rejectAllEntities() {
+    extractedEntities = [];
+    document.getElementById('extraction-results').classList.add('hidden');
+    showToast('All entities rejected', 'info');
+}
+
+async function confirmSelectedEntities() {
+    const checkboxes = document.querySelectorAll('.entity-checkbox:checked');
+    const selectedIndices = Array.from(checkboxes).map(cb => parseInt(cb.dataset.index));
+    const selectedEntities = selectedIndices.map(i => extractedEntities[i].entity);
+    
+    if (selectedEntities.length === 0) {
+        showToast('No entities selected', 'warning');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/graph/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                product_id: currentProduct,
+                entities: selectedEntities
+            })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showToast(`Confirmed ${data.confirmed.length} entities`, 'success');
+            extractedEntities = [];
+            document.getElementById('extraction-results').classList.add('hidden');
+        } else {
+            showToast('Failed to confirm entities', 'error');
+        }
+    } catch (error) {
+        showToast('Confirmation failed: ' + error.message, 'error');
+    }
+}
+</script>

@@ -1,0 +1,68 @@
+{% if products %}
+    {% for product in products %}
+    <div class="product-card glass rounded-2xl p-6 glow-border glass-hover cursor-pointer relative group"
+         hx-get="/products/{{ product.id }}/roadmap"
+         hx-target="#main-content"
+         hx-swap="innerHTML">
+        
+        <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400/20 to-cyan-600/20 flex items-center justify-center border border-cyan-500/20">
+                <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <span class="status-badge px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-400 uppercase font-medium text-xs">
+                Active
+            </span>
+        </div>
+        
+        <h3 class="font-mono text-lg font-semibold text-white mb-2">{{ product.name }}</h3>
+        <p class="text-gray-400 text-sm line-clamp-2">
+            {{ product.description or 'No description provided' }}
+        </p>
+        
+        <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
+            <span class="text-xs text-gray-500">Created {{ product.created_at[:10] if product.created_at else 'Recently' }}</span>
+            <div class="flex items-center gap-2">
+                <!-- Delete Button -->
+                <button 
+                    onclick="event.stopPropagation(); openDeleteModal('{{ product.id }}')"
+                    class="w-7 h-7 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-red-500/20 flex items-center justify-center transition-all duration-200"
+                    title="Delete product"
+                >
+                    <svg class="w-4 h-4 text-gray-500 hover:text-red-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </button>
+                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <!-- Empty State -->
+    <div class="col-span-full">
+        <div class="glass rounded-2xl p-12 text-center glow-border">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-cyan-400/10 to-cyan-600/10 flex items-center justify-center border border-cyan-500/10">
+                <svg class="w-10 h-10 text-cyan-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <h3 class="font-mono text-xl font-semibold text-white mb-2">No products yet</h3>
+            <p class="text-gray-400 mb-6 max-w-md mx-auto">
+                Create your first product to get started with AI-powered go-to-market planning
+            </p>
+            <button 
+                onclick="openModal()"
+                class="btn-primary px-8 py-3 rounded-xl font-medium text-navy-900 inline-flex items-center gap-2"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Create Your First Product
+            </button>
+        </div>
+    </div>
+{% endif %}

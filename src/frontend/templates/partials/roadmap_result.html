@@ -1,0 +1,50 @@
+<!-- Roadmap result - auto-closes and refreshes -->
+<script>
+(function() {
+    const productId = '{{ product_id }}';
+    const productName = '{{ product_name }}';
+    const launchId = '{{ result.launch_id }}';
+    
+    // Clear modal container immediately
+    const modalContainer = document.getElementById('modal-container');
+    if (modalContainer) {
+        modalContainer.innerHTML = '';
+    }
+    
+    // Update currentProduct global
+    if (typeof currentProduct !== 'undefined') {
+        currentProduct = productId;
+    }
+    
+    // Update product selector - add option if missing and select it
+    const selector = document.getElementById('product-selector');
+    if (selector && productId) {
+        let option = selector.querySelector(`option[value="${productId}"]`);
+        if (!option && productName) {
+            option = document.createElement('option');
+            option.value = productId;
+            option.textContent = productName;
+            selector.appendChild(option);
+        }
+        selector.value = productId;
+    }
+    
+    // Refresh dashboard panel so the new product appears in the grid
+    htmx.ajax('GET', '/dashboard-content', '#tab-dashboard');
+    
+    // Switch to roadmap tab and load the new launch
+    if (typeof switchTab === 'function') {
+        switchTab('roadmap');
+    }
+    if (productId && launchId) {
+        htmx.ajax('GET', `/products/${productId}/roadmap-panel?launch_id=${launchId}`, '#roadmap-content');
+    } else if (typeof refreshCurrentTab === 'function') {
+        refreshCurrentTab();
+    }
+    
+    // Show success toast
+    if (typeof showToast === 'function') {
+        showToast('Roadmap saved successfully!', 'success');
+    }
+})();
+</script>

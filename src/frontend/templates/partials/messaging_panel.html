@@ -1,0 +1,393 @@
+<!-- Messaging Panel - ICPs, Value Props, Positioning -->
+<div class="animate-fade-in-up">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-white mb-2">Messaging & Positioning</h2>
+            <p class="text-gray-400">Define your ICPs, value propositions, and positioning statements</p>
+        </div>
+        <button 
+            onclick="generateMessaging()"
+            class="btn-primary px-4 py-2 rounded-xl text-sm font-medium text-navy-900 flex items-center gap-2"
+            id="generate-messaging-btn"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Generate from Description
+        </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- ICPs Column -->
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-mono text-lg font-semibold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    ICPs
+                </h3>
+                <button onclick="openAddModal('icp')" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="icps-list" class="space-y-3 max-h-[500px] overflow-y-auto">
+                {% if icps %}
+                    {% for icp in icps %}
+                    <div class="glass-dark rounded-xl p-4 border border-emerald-500/20 group" data-id="{{ icp.id }}" data-type="icp">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h4 class="font-mono text-sm font-semibold text-white">{{ icp.name }}</h4>
+                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="editEntity('{{ icp.id }}', 'icp')" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">
+                                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                                <button onclick="deleteEntity('{{ icp.id }}', 'icp')" class="w-6 h-6 rounded hover:bg-red-500/20 flex items-center justify-center">
+                                    <svg class="w-3.5 h-3.5 text-gray-400 hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        {% if icp.segment %}
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs mb-2">{{ icp.segment }}</span>
+                        {% endif %}
+                        <p class="text-xs text-gray-400 line-clamp-2">{{ icp.description or 'No description' }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-8 text-gray-500 text-sm">
+                        <p>No ICPs defined yet</p>
+                        <p class="text-xs mt-1">Add manually or generate from description</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Value Props Column -->
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-mono text-lg font-semibold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Value Props
+                </h3>
+                <button onclick="openAddModal('value_prop')" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="value-props-list" class="space-y-3 max-h-[500px] overflow-y-auto">
+                {% if value_props %}
+                    {% for vp in value_props %}
+                    <div class="glass-dark rounded-xl p-4 border border-pink-500/20 group" data-id="{{ vp.id }}" data-type="value_prop">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h4 class="font-mono text-sm font-semibold text-white">{{ vp.name }}</h4>
+                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="editEntity('{{ vp.id }}', 'value_prop')" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">
+                                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                                <button onclick="deleteEntity('{{ vp.id }}', 'value_prop')" class="w-6 h-6 rounded hover:bg-red-500/20 flex items-center justify-center">
+                                    <svg class="w-3.5 h-3.5 text-gray-400 hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 line-clamp-3">{{ vp.benefit or vp.description or 'No benefit defined' }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-8 text-gray-500 text-sm">
+                        <p>No value props defined yet</p>
+                        <p class="text-xs mt-1">Add manually or generate from description</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Positioning Column -->
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-mono text-lg font-semibold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+                    </svg>
+                    Positioning
+                </h3>
+                <button onclick="openAddModal('positioning')" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="positioning-list" class="space-y-3 max-h-[500px] overflow-y-auto">
+                {% if positioning %}
+                    {% for pos in positioning %}
+                    <div class="glass-dark rounded-xl p-4 border border-blue-500/20 group" data-id="{{ pos.id }}" data-type="positioning">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h4 class="font-mono text-sm font-semibold text-white">{{ pos.pillar or pos.name }}</h4>
+                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="editEntity('{{ pos.id }}', 'positioning')" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">
+                                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                                <button onclick="deleteEntity('{{ pos.id }}', 'positioning')" class="w-6 h-6 rounded hover:bg-red-500/20 flex items-center justify-center">
+                                    <svg class="w-3.5 h-3.5 text-gray-400 hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 line-clamp-3">{{ pos.messaging or pos.description or 'No messaging defined' }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-8 text-gray-500 text-sm">
+                        <p>No positioning defined yet</p>
+                        <p class="text-xs mt-1">Add manually or generate from description</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div id="messaging-modal" class="hidden">
+    <div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onclick="closeMessagingModal()">
+        <div class="glass rounded-2xl w-full max-w-lg glow-border animate-slide-up" onclick="event.stopPropagation()">
+            <div class="px-6 pt-6 pb-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <div id="modal-icon" class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-mono text-lg font-bold text-white" id="modal-title">Add Item</h3>
+                        <p class="text-gray-400 text-sm" id="modal-subtitle">Fill in the details</p>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="messaging-form" class="px-6 pb-6" onsubmit="saveMessagingEntity(event)">
+                <input type="hidden" name="entity_type" id="entity-type">
+                <input type="hidden" name="entity_id" id="entity-id">
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Name</label>
+                        <input type="text" name="name" id="entity-name" required class="input-field w-full px-4 py-2.5 rounded-xl text-white" placeholder="Enter name">
+                    </div>
+                    
+                    <div id="segment-field" class="hidden">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Segment</label>
+                        <input type="text" name="segment" id="entity-segment" class="input-field w-full px-4 py-2.5 rounded-xl text-white" placeholder="e.g., Enterprise, SMB">
+                    </div>
+                    
+                    <div id="benefit-field" class="hidden">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Benefit</label>
+                        <textarea name="benefit" id="entity-benefit" rows="3" class="input-field w-full px-4 py-3 rounded-xl text-white resize-none" placeholder="Key benefit this provides"></textarea>
+                    </div>
+                    
+                    <div id="pillar-field" class="hidden">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Pillar</label>
+                        <input type="text" name="pillar" id="entity-pillar" class="input-field w-full px-4 py-2.5 rounded-xl text-white" placeholder="e.g., Speed, Security, Simplicity">
+                    </div>
+                    
+                    <div id="messaging-field" class="hidden">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Messaging</label>
+                        <textarea name="messaging" id="entity-messaging" rows="3" class="input-field w-full px-4 py-3 rounded-xl text-white resize-none" placeholder="Core messaging for this pillar"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                        <textarea name="description" id="entity-description" rows="3" class="input-field w-full px-4 py-3 rounded-xl text-white resize-none" placeholder="Additional details"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-end gap-3 mt-6">
+                    <button type="button" onclick="closeMessagingModal()" class="px-5 py-2 rounded-xl font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors">Cancel</button>
+                    <button type="submit" class="btn-primary px-5 py-2 rounded-xl font-medium text-navy-900">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const entityColors = {
+    icp: { bg: 'emerald', icon: 'emerald' },
+    value_prop: { bg: 'pink', icon: 'pink' },
+    positioning: { bg: 'blue', icon: 'blue' }
+};
+
+const entityLabels = {
+    icp: 'ICP',
+    value_prop: 'Value Prop',
+    positioning: 'Positioning'
+};
+
+function openAddModal(entityType) {
+    const modal = document.getElementById('messaging-modal');
+    const title = document.getElementById('modal-title');
+    const subtitle = document.getElementById('modal-subtitle');
+    const typeInput = document.getElementById('entity-type');
+    const idInput = document.getElementById('entity-id');
+    
+    title.textContent = `Add ${entityLabels[entityType]}`;
+    subtitle.textContent = `Create a new ${entityLabels[entityType].toLowerCase()}`;
+    typeInput.value = entityType;
+    idInput.value = '';
+    
+    // Reset form
+    document.getElementById('messaging-form').reset();
+    typeInput.value = entityType;
+    
+    // Show/hide type-specific fields
+    document.getElementById('segment-field').classList.toggle('hidden', entityType !== 'icp');
+    document.getElementById('benefit-field').classList.toggle('hidden', entityType !== 'value_prop');
+    document.getElementById('pillar-field').classList.toggle('hidden', entityType !== 'positioning');
+    document.getElementById('messaging-field').classList.toggle('hidden', entityType !== 'positioning');
+    
+    modal.classList.remove('hidden');
+}
+
+function editEntity(entityId, entityType) {
+    // Fetch entity data and open modal with it
+    fetch(`/products/${currentProduct}/messaging/${entityType}/${entityId}`)
+        .then(r => r.json())
+        .then(data => {
+            openAddModal(entityType);
+            
+            document.getElementById('modal-title').textContent = `Edit ${entityLabels[entityType]}`;
+            document.getElementById('entity-id').value = entityId;
+            document.getElementById('entity-name').value = data.name || '';
+            document.getElementById('entity-description').value = data.description || '';
+            
+            if (entityType === 'icp') {
+                document.getElementById('entity-segment').value = data.segment || '';
+            } else if (entityType === 'value_prop') {
+                document.getElementById('entity-benefit').value = data.benefit || '';
+            } else if (entityType === 'positioning') {
+                document.getElementById('entity-pillar').value = data.pillar || '';
+                document.getElementById('entity-messaging').value = data.messaging || '';
+            }
+        })
+        .catch(() => showToast('Failed to load entity', 'error'));
+}
+
+async function deleteEntity(entityId, entityType) {
+    if (!confirm(`Delete this ${entityLabels[entityType]}?`)) return;
+    
+    try {
+        const response = await fetch(`/products/${currentProduct}/messaging/${entityType}/${entityId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showToast(`${entityLabels[entityType]} deleted`, 'success');
+            refreshCurrentTab();
+        } else {
+            showToast('Failed to delete', 'error');
+        }
+    } catch (error) {
+        showToast('Delete failed', 'error');
+    }
+}
+
+function closeMessagingModal() {
+    document.getElementById('messaging-modal').classList.add('hidden');
+}
+
+async function saveMessagingEntity(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const entityType = formData.get('entity_type');
+    const entityId = formData.get('entity_id');
+    
+    const data = {
+        name: formData.get('name'),
+        description: formData.get('description')
+    };
+    
+    if (entityType === 'icp') {
+        data.segment = formData.get('segment');
+    } else if (entityType === 'value_prop') {
+        data.benefit = formData.get('benefit');
+    } else if (entityType === 'positioning') {
+        data.pillar = formData.get('pillar');
+        data.messaging = formData.get('messaging');
+    }
+    
+    try {
+        const url = entityId 
+            ? `/products/${currentProduct}/messaging/${entityType}/${entityId}`
+            : `/products/${currentProduct}/messaging/${entityType}`;
+        const method = entityId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+            showToast(`${entityLabels[entityType]} ${entityId ? 'updated' : 'created'}`, 'success');
+            closeMessagingModal();
+            refreshCurrentTab();
+        } else {
+            showToast('Failed to save', 'error');
+        }
+    } catch (error) {
+        showToast('Save failed', 'error');
+    }
+}
+
+async function generateMessaging() {
+    const btn = document.getElementById('generate-messaging-btn');
+    const originalContent = btn.innerHTML;
+    
+    btn.innerHTML = `
+        <svg class="w-4 h-4 spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Generating...
+    `;
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch(`/products/${currentProduct}/messaging/generate`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showToast(`Generated ${data.created} items`, 'success');
+            refreshCurrentTab();
+        } else {
+            const error = await response.json();
+            showToast(error.error || 'Generation failed', 'error');
+        }
+    } catch (error) {
+        showToast('Generation failed', 'error');
+    } finally {
+        btn.innerHTML = originalContent;
+        btn.disabled = false;
+    }
+}
+</script>

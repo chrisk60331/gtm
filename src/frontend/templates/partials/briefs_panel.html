@@ -1,0 +1,291 @@
+<!-- Briefs Panel - Artifact Generation with Citations -->
+<div class="animate-fade-in-up">
+    <div class="mb-8">
+        <h2 class="font-display text-2xl font-bold text-white mb-2">Source-Backed Briefs</h2>
+        <p class="text-gray-400">Generate Launch Plans, Messaging Docs, and Sales Enablement with citations</p>
+        <div class="mt-4 glass-dark rounded-xl p-4 border border-amber-500/20 flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>
+                <p class="text-sm text-gray-300">Briefs are generated from your messaging data.</p>
+                <p class="text-xs text-gray-500 mt-1">Go to the <strong class="text-amber-400">Messaging</strong> tab to generate or edit ICPs, value propositions, and positioning that will populate your briefs.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Artifact Type Selection -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Launch Plan -->
+        <div class="glass rounded-2xl p-6 glow-border hover:scale-[1.02] transition-transform cursor-pointer group" onclick="selectArtifactType('launch_plan')">
+            <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 flex items-center justify-center border border-cyan-500/20 group-hover:border-cyan-500/40 transition-colors">
+                    <svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-mono text-lg font-semibold text-white mb-1 group-hover:text-cyan-400 transition-colors">Launch Plan</h3>
+                    <p class="text-sm text-gray-400">Complete launch overview with timeline, milestones, and dependencies</p>
+                </div>
+            </div>
+            <div class="mt-4 flex items-center gap-2">
+                <span class="px-2 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-medium">Timeline</span>
+                <span class="px-2 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-medium">Milestones</span>
+                <span class="px-2 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-medium">Risks</span>
+            </div>
+        </div>
+        
+        <!-- Messaging Doc -->
+        <div class="glass rounded-2xl p-6 hover:scale-[1.02] transition-transform cursor-pointer group" onclick="selectArtifactType('messaging_doc')">
+            <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-600/20 flex items-center justify-center border border-purple-500/20 group-hover:border-purple-500/40 transition-colors">
+                    <svg class="w-7 h-7 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-mono text-lg font-semibold text-white mb-1 group-hover:text-purple-400 transition-colors">Messaging Doc</h3>
+                    <p class="text-sm text-gray-400">Positioning, value props, and key messages by segment</p>
+                </div>
+            </div>
+            <div class="mt-4 flex items-center gap-2">
+                <span class="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-medium">Positioning</span>
+                <span class="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-medium">Value Props</span>
+                <span class="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-medium">Proof Points</span>
+            </div>
+        </div>
+        
+        <!-- Sales Enablement -->
+        <div class="glass rounded-2xl p-6 hover:scale-[1.02] transition-transform cursor-pointer group" onclick="selectArtifactType('enablement')">
+            <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-600/20 flex items-center justify-center border border-amber-500/20 group-hover:border-amber-500/40 transition-colors">
+                    <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-mono text-lg font-semibold text-white mb-1 group-hover:text-amber-400 transition-colors">Sales Enablement</h3>
+                    <p class="text-sm text-gray-400">Talking points, objection handling, and FAQ for sales team</p>
+                </div>
+            </div>
+            <div class="mt-4 flex items-center gap-2">
+                <span class="px-2 py-1 rounded-lg bg-amber-500/10 text-amber-400 text-xs font-medium">ICPs</span>
+                <span class="px-2 py-1 rounded-lg bg-amber-500/10 text-amber-400 text-xs font-medium">Objections</span>
+                <span class="px-2 py-1 rounded-lg bg-amber-500/10 text-amber-400 text-xs font-medium">FAQ</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Launch Selector -->
+    <div id="launch-selector" class="glass rounded-2xl p-6 mb-8 hidden">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-mono text-lg font-semibold text-white">Select Launch</h3>
+                <p class="text-sm text-gray-400">Choose which launch to generate the brief for</p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="launches-grid">
+            {% if launches %}
+                {% for launch in launches %}
+                <div class="glass-dark rounded-xl p-4 border border-white/5 hover:border-cyan-500/30 cursor-pointer transition-all" onclick="generateBrief('{{ launch.id }}')">
+                    <h4 class="font-mono text-sm font-semibold text-white mb-1">{{ launch.name }}</h4>
+                    <p class="text-xs text-gray-500">Target: {{ launch.target_date or 'TBD' }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-span-full text-center py-8 text-gray-400">
+                    <p>No launches available. Create a roadmap first.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Generated Brief Preview -->
+    <div id="brief-preview" class="hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <button onclick="closeBriefPreview()" class="w-10 h-10 rounded-xl hover:bg-white/5 flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </button>
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white" id="brief-title">Generated Brief</h3>
+                    <p class="text-gray-400 text-sm" id="brief-meta">Loading...</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="copyBrief()" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium text-gray-300 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    Copy
+                </button>
+                <button onclick="downloadBrief()" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium text-navy-900 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Download
+                </button>
+            </div>
+        </div>
+        
+        <!-- Loading State -->
+        <div id="brief-loading" class="glass rounded-2xl p-12 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center">
+                <svg class="w-8 h-8 text-cyan-400 spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </div>
+            <h3 class="font-mono text-lg font-semibold text-white mb-2">Generating Brief...</h3>
+            <p class="text-gray-400 text-sm">Pulling data from your knowledge graph</p>
+        </div>
+        
+        <!-- Content Area -->
+        <div id="brief-content" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 glass rounded-2xl p-6 overflow-hidden">
+                    <div id="brief-markdown" class="markdown-content prose prose-invert max-w-none overflow-y-auto max-h-[600px]">
+                        <!-- Rendered markdown goes here -->
+                    </div>
+                </div>
+                
+                <!-- Citations Sidebar -->
+                <div class="glass rounded-2xl p-6">
+                    <h4 class="font-mono text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                        Source Citations
+                    </h4>
+                    
+                    <div id="citations-list" class="space-y-3 max-h-[500px] overflow-y-auto">
+                        <!-- Citations will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedArtifactType = null;
+let currentBrief = null;
+
+function selectArtifactType(type) {
+    selectedArtifactType = type;
+    document.getElementById('launch-selector').classList.remove('hidden');
+    document.getElementById('brief-preview').classList.add('hidden');
+    
+    // Scroll to launch selector
+    document.getElementById('launch-selector').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function generateBrief(launchId) {
+    if (!selectedArtifactType || !launchId) return;
+    
+    const preview = document.getElementById('brief-preview');
+    const loading = document.getElementById('brief-loading');
+    const content = document.getElementById('brief-content');
+    const titleMap = {
+        launch_plan: 'Launch Plan',
+        messaging_doc: 'Messaging Document',
+        enablement: 'Sales Enablement Package'
+    };
+    
+    document.getElementById('launch-selector').classList.add('hidden');
+    preview.classList.remove('hidden');
+    loading.classList.remove('hidden');
+    content.classList.add('hidden');
+    
+    document.getElementById('brief-title').textContent = titleMap[selectedArtifactType];
+    document.getElementById('brief-meta').textContent = 'Generating...';
+    
+    try {
+        const response = await fetch(`/products/${currentProduct}/briefs/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                launch_id: launchId,
+                artifact_type: selectedArtifactType
+            })
+        });
+        
+        if (response.ok) {
+            currentBrief = await response.json();
+            displayBrief(currentBrief);
+        } else {
+            showToast('Failed to generate brief', 'error');
+            closeBriefPreview();
+        }
+    } catch (error) {
+        showToast('Generation failed: ' + error.message, 'error');
+        closeBriefPreview();
+    }
+}
+
+function displayBrief(brief) {
+    const loading = document.getElementById('brief-loading');
+    const content = document.getElementById('brief-content');
+    const markdown = document.getElementById('brief-markdown');
+    const citationsList = document.getElementById('citations-list');
+    
+    loading.classList.add('hidden');
+    content.classList.remove('hidden');
+    
+    document.getElementById('brief-meta').textContent = `Generated ${new Date(brief.generated_at).toLocaleString()}`;
+    
+    // Render markdown
+    markdown.innerHTML = marked.parse(brief.content);
+    
+    // Render citations
+    if (brief.citations && brief.citations.length > 0) {
+        citationsList.innerHTML = brief.citations.map((citation, i) => `
+            <div class="glass-dark rounded-xl p-3 border border-white/5">
+                <div class="flex items-start gap-2 mb-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold flex items-center justify-center flex-shrink-0">${i + 1}</span>
+                    <span class="font-mono text-xs font-medium text-white">${citation.doc_name}</span>
+                </div>
+                <p class="text-xs text-gray-400 italic line-clamp-3">"${citation.snippet}"</p>
+            </div>
+        `).join('');
+    } else {
+        citationsList.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">No citations available</p>';
+    }
+}
+
+function closeBriefPreview() {
+    document.getElementById('brief-preview').classList.add('hidden');
+    document.getElementById('launch-selector').classList.add('hidden');
+    selectedArtifactType = null;
+    currentBrief = null;
+}
+
+function copyBrief() {
+    if (currentBrief) {
+        navigator.clipboard.writeText(currentBrief.content);
+        showToast('Brief copied to clipboard', 'success');
+    }
+}
+
+function downloadBrief() {
+    if (currentBrief) {
+        const blob = new Blob([currentBrief.content], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentBrief.artifact_type}_${Date.now()}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Brief downloaded', 'success');
+    }
+}
+</script>

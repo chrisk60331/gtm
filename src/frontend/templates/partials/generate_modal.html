@@ -1,0 +1,193 @@
+<!-- Generate Roadmap Modal -->
+<div id="generate-modal-backdrop" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
+    <div class="glass rounded-3xl w-full max-w-lg glow-border animate-slide-up" onclick="event.stopPropagation()">
+        <!-- Header -->
+        <div class="px-8 pt-8 pb-4">
+            <div class="flex items-center gap-4 mb-2">
+                <div id="generate-header-icon" class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400/20 to-purple-500/20 flex items-center justify-center border border-cyan-500/20">
+                    <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white">Generate Roadmap</h2>
+                    <p id="generate-status-text" class="text-gray-400 text-sm">{{ product.name }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form -->
+        <form 
+            id="generate-roadmap-form"
+            hx-post="/products/{{ product.id }}/generate-roadmap-draft" 
+            hx-target="#modal-container"
+            hx-swap="innerHTML"
+            hx-disabled-elt="#generate-roadmap-form input, #generate-roadmap-form button, #generate-roadmap-form select"
+            hx-on::before-request="lockGenerateModal()"
+            hx-on::after-request="unlockGenerateModal()"
+            hx-on:htmx:responseError="unlockGenerateModal(); showToast('Roadmap generation failed', 'error');"
+            class="px-8 pb-8"
+        >
+            <div class="space-y-6">
+                <!-- Model Selection -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Select AI Model</label>
+                    <div class="space-y-2">
+                        {% for model in models %}
+                        <label class="flex items-center gap-4 p-4 glass-dark rounded-xl border border-white/5 cursor-pointer hover:border-cyan-500/30 transition-colors group">
+                            <input type="radio" name="model_id" value="{{ model.id }}" 
+                                {% if loop.first %}checked{% endif %}
+                                class="w-4 h-4 text-cyan-500 bg-navy-900 border-white/20 focus:ring-cyan-500/20">
+                            <div class="flex-1">
+                                <span class="font-mono text-sm font-medium text-white group-hover:text-cyan-400 transition-colors">{{ model.name or model.id }}</span>
+                                {% if model.provider %}
+                                <span class="ml-2 px-2 py-0.5 rounded-full bg-white/5 text-gray-400 text-xs">{{ model.provider }}</span>
+                                {% endif %}
+                            </div>
+                        </label>
+                        {% else %}
+                        <div class="p-4 glass-dark rounded-xl text-center text-gray-400 text-sm">
+                            <p>No models available. Check your API configuration.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="llm_provider" value="openai">
+                </div>
+                
+                <!-- Info Box -->
+                <div class="p-4 glass-dark rounded-xl border border-purple-500/20 bg-purple-500/5">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div>
+                            <p class="text-sm text-gray-300">This will generate a draft:</p>
+                            <ul class="mt-2 space-y-1 text-xs text-gray-400">
+                                <li class="flex items-center gap-2">
+                                    <svg class="w-3 h-3 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    A launch with target date and owner
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <svg class="w-3 h-3 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    GTM milestones with guardrail coverage
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <svg class="w-3 h-3 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    A comparison against the current version
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 mt-8">
+                <button 
+                    type="button" 
+                    id="generate-cancel-btn"
+                    onclick="closeModal()"
+                    class="px-6 py-2.5 rounded-xl font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                >
+                    Cancel
+                </button>
+                <button 
+                    type="submit"
+                    id="generate-submit-btn"
+                    class="btn-primary px-6 py-2.5 rounded-xl font-medium text-navy-900 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                    <svg id="generate-bolt-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <svg id="generate-spinner-icon" class="w-5 h-5 spinner hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span id="generate-btn-text">Generate</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let generateModalLocked = false;
+
+function lockGenerateModal() {
+    generateModalLocked = true;
+    const backdrop = document.getElementById('generate-modal-backdrop');
+    const statusText = document.getElementById('generate-status-text');
+    const headerIcon = document.getElementById('generate-header-icon');
+    const boltIcon = document.getElementById('generate-bolt-icon');
+    const spinnerIcon = document.getElementById('generate-spinner-icon');
+    const btnText = document.getElementById('generate-btn-text');
+    const cancelBtn = document.getElementById('generate-cancel-btn');
+    
+    // Prevent backdrop click
+    backdrop.onclick = function(e) { e.stopPropagation(); };
+    
+    // Update status text
+    statusText.textContent = 'Generating roadmap...';
+    statusText.classList.remove('text-gray-400');
+    statusText.classList.add('text-cyan-400');
+    
+    // Add pulse to header icon
+    headerIcon.classList.add('animate-pulse');
+    
+    // Swap icons
+    boltIcon.classList.add('hidden');
+    spinnerIcon.classList.remove('hidden');
+    
+    // Update button text
+    btnText.textContent = 'Generating...';
+    
+    // Disable cancel button
+    cancelBtn.disabled = true;
+}
+
+function unlockGenerateModal() {
+    generateModalLocked = false;
+    const backdrop = document.getElementById('generate-modal-backdrop');
+    const statusText = document.getElementById('generate-status-text');
+    const headerIcon = document.getElementById('generate-header-icon');
+    const boltIcon = document.getElementById('generate-bolt-icon');
+    const spinnerIcon = document.getElementById('generate-spinner-icon');
+    const btnText = document.getElementById('generate-btn-text');
+    const cancelBtn = document.getElementById('generate-cancel-btn');
+    
+    if (!backdrop) return; // Modal may have been replaced
+    
+    // Re-enable backdrop click
+    backdrop.onclick = function() { closeModal(); };
+    
+    // Reset status text
+    statusText.textContent = '{{ product.name }}';
+    statusText.classList.add('text-gray-400');
+    statusText.classList.remove('text-cyan-400');
+    
+    // Remove pulse
+    headerIcon.classList.remove('animate-pulse');
+    
+    // Swap icons back
+    boltIcon.classList.remove('hidden');
+    spinnerIcon.classList.add('hidden');
+    
+    // Reset button text
+    btnText.textContent = 'Generate';
+    
+    // Enable cancel button
+    cancelBtn.disabled = false;
+}
+
+// Override closeModal to respect lock
+const originalCloseModal = window.closeModal;
+window.closeModal = function() {
+    if (generateModalLocked) return;
+    originalCloseModal();
+};
+</script>

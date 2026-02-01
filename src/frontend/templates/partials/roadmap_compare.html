@@ -1,0 +1,213 @@
+<!-- Modal Backdrop - Roadmap Draft Comparison -->
+<div id="compare-modal-backdrop" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in transition-opacity duration-200">
+    <div class="glass rounded-3xl w-full max-w-4xl glow-border animate-slide-up overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        <!-- Header -->
+        <div class="px-8 pt-8 pb-4 flex-shrink-0">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center animate-glow">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-mono text-2xl font-bold text-white">Review Roadmap Draft</h2>
+                    <p class="text-gray-400 text-sm">Compare against the current version before accepting</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Body -->
+        <div class="px-8 pb-4 overflow-y-auto flex-1 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="glass-dark rounded-xl p-4 border border-white/10">
+                    <h3 class="font-mono text-sm font-semibold text-white mb-2">Draft Launch</h3>
+                    <div class="text-sm text-gray-300 space-y-1">
+                        <div><span class="text-gray-500">Name:</span> {{ draft.launch.name }}</div>
+                        {% if draft.launch.target_date %}
+                        <div><span class="text-gray-500">Target:</span> {{ draft.launch.target_date }}</div>
+                        {% endif %}
+                        {% if draft.launch.owner %}
+                        <div><span class="text-gray-500">Owner:</span> {{ draft.launch.owner }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="glass-dark rounded-xl p-4 border border-white/10">
+                    <h3 class="font-mono text-sm font-semibold text-white mb-2">Current Version</h3>
+                    {% if comparison.base_launch %}
+                    <div class="text-sm text-gray-300 space-y-1">
+                        <div><span class="text-gray-500">Name:</span> {{ comparison.base_launch.name }}</div>
+                        {% if comparison.base_launch.target_date %}
+                        <div><span class="text-gray-500">Target:</span> {{ comparison.base_launch.target_date }}</div>
+                        {% endif %}
+                        {% if comparison.base_launch.owner %}
+                        <div><span class="text-gray-500">Owner:</span> {{ comparison.base_launch.owner }}</div>
+                        {% endif %}
+                        {% if comparison.base_launch.revision_label %}
+                        <div><span class="text-gray-500">Label:</span> {{ comparison.base_launch.revision_label }}</div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-sm text-gray-500">No existing roadmap versions.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-mono text-lg font-semibold text-white mb-4">Milestone Comparison</h3>
+                <div class="space-y-3">
+                    {% for item in comparison.items %}
+                    <div class="glass rounded-xl p-4 border border-white/10">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="min-w-0">
+                                <h4 class="font-mono text-sm font-semibold text-white">{{ item.name }}</h4>
+                                {% if item.status == 'modified' and item.changes %}
+                                <p class="text-xs text-gray-500 mt-1">Changed: {{ item.changes | join(', ') }}</p>
+                                {% endif %}
+                            </div>
+                            <span class="text-xs px-2 py-1 rounded-full uppercase font-medium
+                                {% if item.status == 'added' %}bg-emerald-500/10 text-emerald-400
+                                {% elif item.status == 'removed' %}bg-red-500/10 text-red-400
+                                {% elif item.status == 'modified' %}bg-amber-500/10 text-amber-400
+                                {% else %}bg-gray-500/10 text-gray-400{% endif %}
+                            ">
+                                {{ item.status }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs text-gray-400">
+                            {% if item.base %}
+                            <div>
+                                <div class="text-gray-500 mb-1">Current</div>
+                                {% if item.base.due_date %}<div>Due: {{ item.base.due_date }}</div>{% endif %}
+                                {% if item.base.owner %}<div>Owner: {{ item.base.owner }}</div>{% endif %}
+                                {% if item.base.description %}<div class="line-clamp-2">{{ item.base.description }}</div>{% endif %}
+                            </div>
+                            {% endif %}
+                            {% if item.draft %}
+                            <div>
+                                <div class="text-gray-500 mb-1">Draft</div>
+                                {% if item.draft.due_date %}<div>Due: {{ item.draft.due_date }}</div>{% endif %}
+                                {% if item.draft.owner %}<div>Owner: {{ item.draft.owner }}</div>{% endif %}
+                                {% if item.draft.description %}<div class="line-clamp-2">{{ item.draft.description }}</div>{% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-8 py-6 border-t border-white/5 flex-shrink-0">
+            <form
+                id="accept-roadmap-form"
+                hx-post="/products/{{ product_id }}/accept-roadmap"
+                hx-target="#modal-container"
+                hx-swap="innerHTML"
+                hx-disabled-elt="#accept-roadmap-form input, #accept-roadmap-form button"
+                hx-on::before-request="lockAcceptModal()"
+                hx-on::after-request="unlockAcceptModal()"
+                hx-on:htmx:responseError="unlockAcceptModal(); showToast('Failed to save roadmap', 'error');"
+                class="flex items-center justify-between gap-3"
+            >
+                <input type="hidden" name="draft_json" value='{{ draft | tojson }}'>
+                {% if comparison.base_launch %}
+                <input type="hidden" name="base_launch_id" value="{{ comparison.base_launch.id }}">
+                {% endif %}
+                <div class="flex-1">
+                    <input
+                        type="text"
+                        name="revision_label"
+                        placeholder="Revision label (optional)"
+                        class="input-field w-full px-4 py-2.5 rounded-xl text-white disabled:opacity-50"
+                    >
+                </div>
+                <div class="flex items-center gap-3">
+                    <button
+                        type="button"
+                        id="accept-cancel-btn"
+                        onclick="closeModal()"
+                        class="px-6 py-2.5 rounded-xl font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        id="accept-submit-btn"
+                        class="btn-primary px-6 py-2.5 rounded-xl font-medium text-navy-900 inline-flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        <svg id="accept-check-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <svg id="accept-spinner-icon" class="w-5 h-5 spinner hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span id="accept-btn-text">Accept & Save</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let acceptModalLocked = false;
+
+function lockAcceptModal() {
+    acceptModalLocked = true;
+    const backdrop = document.getElementById('compare-modal-backdrop');
+    const checkIcon = document.getElementById('accept-check-icon');
+    const spinnerIcon = document.getElementById('accept-spinner-icon');
+    const btnText = document.getElementById('accept-btn-text');
+    const cancelBtn = document.getElementById('accept-cancel-btn');
+    
+    // Prevent backdrop click
+    backdrop.onclick = function(e) { e.stopPropagation(); };
+    
+    // Swap icons
+    checkIcon.classList.add('hidden');
+    spinnerIcon.classList.remove('hidden');
+    
+    // Update button text
+    btnText.textContent = 'Saving...';
+    
+    // Disable cancel button
+    cancelBtn.disabled = true;
+}
+
+function unlockAcceptModal() {
+    acceptModalLocked = false;
+    const backdrop = document.getElementById('compare-modal-backdrop');
+    const checkIcon = document.getElementById('accept-check-icon');
+    const spinnerIcon = document.getElementById('accept-spinner-icon');
+    const btnText = document.getElementById('accept-btn-text');
+    const cancelBtn = document.getElementById('accept-cancel-btn');
+    
+    if (!backdrop) return; // Modal may have been replaced
+    
+    // Re-enable backdrop click
+    backdrop.onclick = function() { closeModal(); };
+    
+    // Swap icons back
+    checkIcon.classList.remove('hidden');
+    spinnerIcon.classList.add('hidden');
+    
+    // Reset button text
+    btnText.textContent = 'Accept & Save';
+    
+    // Enable cancel button
+    cancelBtn.disabled = false;
+}
+
+// Store original closeModal if not already stored
+if (!window._originalCloseModal) {
+    window._originalCloseModal = window.closeModal;
+}
+
+// Override closeModal to respect lock
+window.closeModal = function() {
+    if (acceptModalLocked || window.generateModalLocked) return;
+    window._originalCloseModal();
+};
+</script>

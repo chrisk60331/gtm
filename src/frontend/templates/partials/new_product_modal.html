@@ -1,0 +1,88 @@
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in transition-opacity duration-200">
+    <!-- Modal Content -->
+    <div class="glass rounded-3xl w-full max-w-lg glow-border animate-slide-up overflow-hidden" onclick="event.stopPropagation()">
+        <!-- Modal Header -->
+        <div class="px-8 pt-8 pb-4">
+            <div class="flex items-center gap-4 mb-2">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-mono text-2xl font-bold text-white">New Product</h2>
+                    <p class="text-gray-400 text-sm">Create a new product to plan your GTM strategy</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal Body -->
+        <form 
+            hx-post="/products" 
+            hx-target="#modal-container"
+            hx-swap="innerHTML"
+            class="px-8 pb-8"
+        >
+            <div class="space-y-5">
+                <!-- Product Name -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-300 mb-2">
+                        Product Name <span class="text-cyan-400">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name" 
+                        required
+                        placeholder="e.g., AI-Powered Analytics Platform"
+                        class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 font-sans"
+                        autofocus
+                    >
+                </div>
+                
+                <!-- Description -->
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-300 mb-2">
+                        Description
+                    </label>
+                    <textarea 
+                        id="description" 
+                        name="description" 
+                        rows="4"
+                        placeholder="Describe your product, target market, and key value propositions..."
+                        class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 font-sans resize-none"
+                    ></textarea>
+                    <p class="mt-2 text-xs text-gray-500">
+                        A detailed description helps generate better roadmap milestones
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-end gap-3 mt-8">
+                <button 
+                    type="button" 
+                    onclick="closeModal()"
+                    class="px-6 py-2.5 rounded-xl font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                    Cancel
+                </button>
+                <button 
+                    type="submit"
+                    class="btn-primary px-6 py-2.5 rounded-xl font-medium text-navy-900 flex items-center gap-2"
+                >
+                    <span class="htmx-indicator">
+                        <svg class="w-4 h-4 spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </span>
+                    <span>Continue</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

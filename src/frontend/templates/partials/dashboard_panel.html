@@ -1,0 +1,142 @@
+<!-- Dashboard Panel - Products Overview -->
+<div class="animate-fade-in-up">
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass rounded-2xl p-5 glow-border">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold font-mono text-white">{{ products|length }}</span>
+            </div>
+            <p class="text-sm text-gray-400">Total Products</p>
+        </div>
+        
+        <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold font-mono text-white" id="launches-count">-</span>
+            </div>
+            <p class="text-sm text-gray-400">Active Launches</p>
+        </div>
+        
+        <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold font-mono text-white" id="overdue-count">-</span>
+            </div>
+            <p class="text-sm text-gray-400">Overdue Items</p>
+        </div>
+        
+        <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold font-mono text-white" id="alerts-count">-</span>
+            </div>
+            <p class="text-sm text-gray-400">Active Alerts</p>
+        </div>
+    </div>
+    
+    <!-- Section Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Your Products</h2>
+            <p class="text-gray-400 text-sm">Manage your go-to-market launches</p>
+        </div>
+    </div>
+    
+    <!-- Products Grid -->
+    <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if products %}
+            {% for product in products %}
+            <div class="product-card glass rounded-2xl overflow-hidden glow-border group cursor-pointer" onclick="selectProduct('{{ product.id }}')">
+                <!-- Card Header with gradient -->
+                <div class="h-24 bg-gradient-to-br from-cyan-500/20 via-purple-500/10 to-transparent relative overflow-hidden">
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(0,217,255,0.15),transparent_50%)]"></div>
+                    <div class="absolute top-4 left-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400/30 to-purple-500/30 flex items-center justify-center backdrop-blur-sm border border-white/10">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <!-- Delete button -->
+                    <button 
+                        onclick="event.stopPropagation(); openDeleteModal('{{ product.id }}', '{{ product.name }}')"
+                        class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-black/20 hover:bg-red-500/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                    >
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="p-5">
+                    <h3 class="font-mono text-lg font-semibold text-white mb-2 group-hover:text-cyan-400 transition-colors">{{ product.name }}</h3>
+                    <p class="text-sm text-gray-400 line-clamp-2 mb-4">{{ product.description or 'No description' }}</p>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            {% if product.product_type %}
+                            <span class="px-2 py-1 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-medium uppercase">{{ product.product_type }}</span>
+                            {% endif %}
+                        </div>
+                        <svg class="w-5 h-5 text-gray-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="col-span-full">
+                <div class="glass rounded-2xl p-12 text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center">
+                        <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-2">No products yet</h3>
+                    <p class="text-gray-400 mb-6 max-w-md mx-auto">Create your first product to start building your go-to-market plan with AI-powered roadmaps and tracking.</p>
+                    <button 
+                        onclick="openModal()"
+                        class="btn-primary px-6 py-3 rounded-xl font-medium text-navy-900 inline-flex items-center gap-2"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Create Your First Product
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function selectProduct(productId) {
+    document.getElementById('product-selector').value = productId;
+    currentProduct = productId;
+    switchTab('roadmap');
+}
+
+function openDeleteModal(productId, productName) {
+    htmx.ajax('GET', `/modal/delete-product/${productId}`, '#modal-container');
+}
+</script>

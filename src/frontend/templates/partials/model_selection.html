@@ -1,0 +1,153 @@
+<!-- Modal Backdrop - Model Selection Step -->
+<div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in transition-opacity duration-200">
+    <!-- Modal Content -->
+    <div class="glass rounded-3xl w-full max-w-2xl glow-border animate-slide-up overflow-hidden relative" onclick="event.stopPropagation()">
+        
+        <!-- Loading Overlay (hidden by default) -->
+        <div id="loading-overlay" class="hidden absolute inset-0 z-10 bg-navy-900/95 backdrop-blur-sm flex flex-col items-center justify-center">
+            <div class="w-20 h-20 mb-6 relative">
+                <div class="absolute inset-0 rounded-full border-4 border-cyan-500/20"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-cyan-500 animate-spin"></div>
+                <div class="absolute inset-3 rounded-full border-4 border-transparent border-t-purple-500 animate-spin" style="animation-duration: 1.5s; animation-direction: reverse;"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+            </div>
+            <h3 class="font-mono text-xl font-bold text-white mb-2">Generating Roadmap</h3>
+            <p class="text-gray-400 text-sm text-center max-w-xs">AI is creating your personalized GTM strategy...</p>
+            <div class="mt-6 flex items-center gap-1">
+                <div class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></div>
+                <div class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" style="animation-delay: 0.2s;"></div>
+                <div class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" style="animation-delay: 0.4s;"></div>
+            </div>
+        </div>
+        
+        <!-- Success Header -->
+        <div class="px-8 pt-8 pb-4">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-mono text-2xl font-bold text-white">Product Created!</h2>
+                    <p class="text-gray-400 text-sm">{{ product.name }}</p>
+                </div>
+            </div>
+            
+            <!-- Stepper -->
+            <div class="flex items-center gap-2 mt-6 mb-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-navy-900 font-bold text-sm">1</div>
+                    <span class="text-cyan-400 text-sm font-medium">Create</span>
+                </div>
+                <div class="flex-1 h-px bg-cyan-500/30"></div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-navy-900 font-bold text-sm">2</div>
+                    <span class="text-cyan-400 text-sm font-medium">Select Model</span>
+                </div>
+                <div class="flex-1 h-px bg-gray-700"></div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 font-bold text-sm">3</div>
+                    <span class="text-gray-500 text-sm font-medium">Generate</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Model Selection -->
+        <div class="px-8 pb-8">
+            <h3 class="font-mono text-lg font-semibold text-white mb-2">Select AI Model</h3>
+            <p class="text-gray-400 text-sm mb-6">Choose the best model to generate your GTM roadmap</p>
+            
+            <!-- Models Grid -->
+            <div 
+                id="models-container"
+                hx-get="/models" 
+                hx-trigger="load"
+                hx-swap="innerHTML"
+                class="min-h-[200px] flex items-center justify-center"
+            >
+                <!-- Loading State -->
+                <div class="text-center">
+                    <svg class="w-8 h-8 spinner text-cyan-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <p class="text-gray-400 text-sm">Loading available models...</p>
+                </div>
+            </div>
+            
+            <!-- Hidden form for submission -->
+            <form 
+                id="generate-form"
+                hx-post="/products/{{ product.id }}/generate-roadmap" 
+                hx-target="#modal-container"
+                hx-swap="innerHTML"
+                class="hidden"
+            >
+                <input type="hidden" name="model_id" id="selected-model-id" value="">
+                <input type="hidden" name="llm_provider" id="selected-provider" value="">
+            </form>
+            
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-between mt-8">
+                <button 
+                    type="button" 
+                    onclick="closeModal()"
+                    class="px-6 py-2.5 rounded-xl font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                    Skip for now
+                </button>
+                <button 
+                    type="button"
+                    id="generate-btn"
+                    disabled
+                    onclick="submitGenerate()"
+                    class="btn-primary px-6 py-2.5 rounded-xl font-medium text-navy-900 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span>Generate Roadmap</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectModel(modelId, provider, element) {
+        // Update hidden form fields
+        document.getElementById('selected-model-id').value = modelId;
+        document.getElementById('selected-provider').value = provider;
+        
+        // Update UI - remove selection from all cards
+        document.querySelectorAll('.model-card').forEach(card => {
+            card.classList.remove('border-cyan-500', 'bg-cyan-500/5');
+            card.classList.add('border-white/10');
+            card.querySelector('.model-check').classList.add('hidden');
+        });
+        
+        // Add selection to clicked card
+        element.classList.remove('border-white/10');
+        element.classList.add('border-cyan-500', 'bg-cyan-500/5');
+        element.querySelector('.model-check').classList.remove('hidden');
+        
+        // Enable generate button
+        document.getElementById('generate-btn').disabled = false;
+    }
+    
+    function submitGenerate() {
+        // Show loading overlay
+        document.getElementById('loading-overlay').classList.remove('hidden');
+        
+        // Disable the button to prevent double-click
+        document.getElementById('generate-btn').disabled = true;
+        
+        // Submit the form
+        const form = document.getElementById('generate-form');
+        htmx.trigger(form, 'submit');
+    }
+</script>
